@@ -1,0 +1,28 @@
+[build-system]
+requires = ["setuptools>=75"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "techpulse"
+version = "0.1.0"
+description = "Technology market intelligence data pipeline"
+requires-python = ">=3.13"
+dependencies = [
+    "httpx>=0.28",
+    "pydantic>=2.10",
+    "typer>=0.15"
+]
+
+[project.optional-dependencies]
+dev = [
+    "pytest>=8.0",
+    "pytest-asyncio>=0.25",
+    "ruff>=0.9",
+    "mypy>=1.14"
+]
+
+[project.scripts]
+techpulse = "techpulse.cli:app"
+
+[tool.setuptools.packages.find]
+where = ["src"]
