@@ -9,13 +9,14 @@ from pydantic import BaseModel
 def write_bronze_jsonl(
     records: Iterable[BaseModel],
     destination: str | Path = "data/bronze",
+    source: str = "hackernews",
 ) -> Path:
     """Write a JSON Lines snapshot to the Bronze data layer."""
     destination = Path(destination)
     destination.mkdir(parents=True, exist_ok=True)
 
     timestamp = datetime.now(UTC).strftime("%Y%m%dT%H%M%S%fZ")
-    output_path = destination / f"hackernews_{timestamp}.jsonl"
+    output_path = destination / f"{source}_{timestamp}.jsonl"
 
     with output_path.open("w", encoding="utf-8") as output:
         for record in records:

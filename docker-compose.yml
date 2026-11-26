@@ -1,0 +1,35 @@
+services:
+  postgres:
+    image: postgres:17-alpine
+    environment:
+      POSTGRES_DB: techpulse
+      POSTGRES_USER: techpulse
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Copy .env.example to .env and set a local password}
+    ports:
+      - "127.0.0.1:${POSTGRES_PORT:-5432}:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U techpulse -d techpulse"]
+      interval: 3s
+      timeout: 5s
+      retries: 10
+
+  techpulse:
+    build:
+      context: .
+      args:
+        APP_UID: ${LOCAL_UID:-1000}
+        APP_GID: ${LOCAL_GID:-1000}
+    image: techpulse:local
+    depends_on:
+      postgres:
+        condition: service_healthy
+    environment:
+      DATABASE_URL: postgresql://techpulse:${POSTGRES_PASSWORD}@postgres:5432/techpulse
+    volumes:
+      - ./data:/app/data
+    command: ["pipeline", "--limit", "${LIMIT:-10}"]
+
+volumes:
+  postgres_data:

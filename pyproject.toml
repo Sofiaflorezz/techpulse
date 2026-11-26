@@ -10,7 +10,8 @@ requires-python = ">=3.13"
 dependencies = [
     "httpx>=0.28",
     "pydantic>=2.10",
-    "typer>=0.15"
+    "typer>=0.15",
+    "psycopg[binary]>=3.2"
 ]
 
 [project.optional-dependencies]

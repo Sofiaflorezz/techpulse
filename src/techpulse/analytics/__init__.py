@@ -1,5 +1,6 @@
 import json
 from collections import Counter
+from collections.abc import Iterable
 from datetime import UTC, datetime
 from pathlib import Path
 from urllib.parse import urlparse
@@ -34,8 +35,6 @@ def process_gold(
 ) -> tuple[GoldSummary, Path]:
     """Aggregate Silver stories into a Gold summary snapshot."""
     silver = Path(silver)
-    destination = Path(destination)
-    destination.mkdir(parents=True, exist_ok=True)
 
     stories: list[HackerNewsStory] = []
     if silver.exists():
@@ -50,6 +49,17 @@ def process_gold(
                             stories.append(HackerNewsStory.model_validate(payload))
                     except (json.JSONDecodeError, ValueError):
                         continue
+
+    return process_gold_stories(stories, destination)
+
+
+def process_gold_stories(
+    stories: Iterable[HackerNewsStory],
+    destination: str | Path = "data/gold",
+) -> tuple[GoldSummary, Path]:
+    """Aggregate stories into a Gold summary snapshot."""
+    destination = Path(destination)
+    destination.mkdir(parents=True, exist_ok=True)
 
     unique_stories = {story.id: story for story in stories}
     story_list = list(unique_stories.values())
